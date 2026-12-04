@@ -189,7 +189,7 @@ class LyricsParser {
   // ---------------------------------------------------------------------------
 
   static final RegExp _lrcLine = RegExp(
-    r'\[(\d+):(\d+)(?:[.:](\d+))?\]',
+    r'^\[(\d+):(\d+)(?:[.:](\d+))?\]',
   );
 
   static final RegExp _lrcWord = RegExp(
@@ -207,7 +207,7 @@ class LyricsParser {
       final stamps = <int>[];
       var rest = trimmed;
       while (true) {
-        final match = _lrcLine.matchAsPrefix(rest);
+        final match = _lrcLine.firstMatch(rest);
         if (match == null) break;
         stamps.add(_lrcTimestampMs(match));
         rest = rest.substring(match.end).trimLeft();
