@@ -76,8 +76,7 @@ void main() {
 
   group('LyricsParser — richsync', () {
     test('parses the Musixmatch richsync JSON format', () {
-      const raw =
-          '[{"ts":10.5,"te":12.0,"l":[{"c":"Hello","o":10.5},'
+      const raw = '[{"ts":10.5,"te":12.0,"l":[{"c":"Hello","o":10.5},'
           '{"c":" ","o":10.9},{"c":"world","o":11.0}]}]';
       final parsed = LyricsParser.parse(raw, format: 'richsync');
 
@@ -95,8 +94,7 @@ void main() {
 
   group('LyricsParser — MXM subtitles', () {
     test('parses the MXM subtitles JSON format', () {
-      const raw =
-          '[{"time":{"total":3.25},"text":"One"},'
+      const raw = '[{"time":{"total":3.25},"text":"One"},'
           '{"time":{"total":4.5},"text":"Two"}]';
       final parsed = LyricsParser.parse(raw);
 
@@ -108,8 +106,7 @@ void main() {
 
   group('LyricsParser — TTML', () {
     test('parses timed paragraphs', () {
-      const raw =
-          '<tt><body><div>'
+      const raw = '<tt><body><div>'
           '<p begin="00:00:05.000" end="00:00:08.000">Hello</p>'
           '<p begin="00:00:09.500" end="00:00:12.000">World</p>'
           '</div></body></tt>';
@@ -123,8 +120,7 @@ void main() {
 
     test('parses timestamps expressed in plain seconds', () {
       // The providers mix `18.893` and `1:00.923` in the same file.
-      const raw =
-          '<tt><body><div>'
+      const raw = '<tt><body><div>'
           '<p begin="18.893" end="22.228">First</p>'
           '<p begin="1:00.923" end="1:05.230">Second</p>'
           '</div></body></tt>';
@@ -136,8 +132,7 @@ void main() {
     });
 
     test('parses the word level timings of the spans', () {
-      const raw =
-          '<tt><body><div>'
+      const raw = '<tt><body><div>'
           '<p begin="18.893" end="22.228">'
           '<span begin="18.893" end="19.255">We\'re</span> '
           '<span begin="19.255" end="19.538">no</span> '
@@ -156,8 +151,7 @@ void main() {
     });
 
     test('accepts the "s" suffix', () {
-      const raw =
-          '<tt><body><div>'
+      const raw = '<tt><body><div>'
           '<p begin="18.893s" end="22.228s">Timed</p>'
           '</div></body></tt>';
       final parsed = LyricsParser.parse(raw, format: 'ttml');
@@ -236,11 +230,7 @@ void main() {
       final event = parseLyricsEvent({
         'type': 'done',
         'cached': true,
-        'best': {
-          'provider': 'lyricfind',
-          'quality': 70,
-          'syncLevel': 'line_level',
-        },
+        'best': {'provider': 'lyricfind', 'quality': 70, 'syncLevel': 'line_level'},
       });
 
       expect(event, isA<LyricsDoneEvent>());
