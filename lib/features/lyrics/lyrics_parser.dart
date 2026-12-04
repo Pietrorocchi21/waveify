@@ -19,7 +19,11 @@ class LyricsParser {
   LyricsParser._();
 
   /// Parses raw lyrics into timed lines plus a plain-text fallback.
-  static ParsedLyrics parse(String? raw, {String? format, int? songDurationMs}) {
+  static ParsedLyrics parse(
+    String? raw, {
+    String? format,
+    int? songDurationMs,
+  }) {
     if (raw == null || raw.trim().isEmpty) {
       return const ParsedLyrics();
     }
@@ -127,7 +131,9 @@ class LyricsParser {
     for (var i = 0; i < merged.length; i++) {
       final w = merged[i];
       final rawOffsetMs = (((w['o'] as num?) ?? 0) * 1000).round();
-      final wordStart = rawOffsetMs >= startMs ? rawOffsetMs : startMs + rawOffsetMs;
+      final wordStart = rawOffsetMs >= startMs
+          ? rawOffsetMs
+          : startMs + rawOffsetMs;
 
       int nextWordStart;
       if (i + 1 < merged.length) {
@@ -173,10 +179,10 @@ class LyricsParser {
         final text = (entry['text'] as String?)?.trim() ?? '';
         if (text.isEmpty) continue;
         final time = entry['time'];
-        final total = time is Map ? (time['total'] as num?)?.toDouble() ?? 0 : 0;
-        lines.add(
-          SyncedLine(timeMs: (total * 1000).round(), text: text),
-        );
+        final total = time is Map
+            ? (time['total'] as num?)?.toDouble() ?? 0
+            : 0;
+        lines.add(SyncedLine(timeMs: (total * 1000).round(), text: text));
       }
       return lines;
     } catch (_) {
@@ -188,13 +194,9 @@ class LyricsParser {
   // LRC (plain and enhanced / word level)
   // ---------------------------------------------------------------------------
 
-  static final RegExp _lrcLine = RegExp(
-    r'\[(\d+):(\d+)(?:[.:](\d+))?\]',
-  );
+  static final RegExp _lrcLine = RegExp(r'\[(\d+):(\d+)(?:[.:](\d+))?\]');
 
-  static final RegExp _lrcWord = RegExp(
-    r'<(\d+):(\d+)(?:[.:](\d+))?>',
-  );
+  static final RegExp _lrcWord = RegExp(r'<(\d+):(\d+)(?:[.:](\d+))?>');
 
   static List<SyncedLine> _parseLrc(String raw) {
     final lines = <SyncedLine>[];
@@ -207,10 +209,10 @@ class LyricsParser {
       final stamps = <int>[];
       var rest = trimmed;
       while (true) {
-        final match = _lrcLine.firstMatch(rest);
+        final match = _lrcLine.matchAsPrefix(rest);
         if (match == null) break;
         stamps.add(_lrcTimestampMs(match));
-        rest = rest.substring(match.end);
+        rest = rest.substring(match.end).trimLeft();
       }
       if (stamps.isEmpty) continue;
 
@@ -260,8 +262,9 @@ class LyricsParser {
     for (var i = 0; i < matches.length; i++) {
       final start = _lrcTimestampMs(matches[i]);
       final contentStart = matches[i].end;
-      final contentEnd =
-          i + 1 < matches.length ? matches[i + 1].start : text.length;
+      final contentEnd = i + 1 < matches.length
+          ? matches[i + 1].start
+          : text.length;
       final word = text.substring(contentStart, contentEnd).trim();
       if (word.isEmpty) continue;
       final end = i + 1 < matches.length
@@ -291,7 +294,8 @@ class LyricsParser {
       final minutes = int.parse(stamp.group(1)!);
       final seconds = int.parse(stamp.group(2)!);
       final fraction = stamp.group(3) ?? '0';
-      final startMs = minutes * 60000 +
+      final startMs =
+          minutes * 60000 +
           seconds * 1000 +
           (fraction.isEmpty
               ? 0
@@ -312,8 +316,9 @@ class LyricsParser {
         final wordStart = int.parse(parts[i].group(1)!);
         final wordDuration = int.parse(parts[i].group(2)!);
         final contentStart = parts[i].end;
-        final contentEnd =
-            i + 1 < parts.length ? parts[i + 1].start : rest.length;
+        final contentEnd = i + 1 < parts.length
+            ? parts[i + 1].start
+            : rest.length;
         final word = rest.substring(contentStart, contentEnd).trim();
         if (word.isEmpty) continue;
         words.add(
@@ -496,8 +501,8 @@ class LyricsParser {
       final duration = line.durationMs > 0
           ? line.durationMs
           : (next != null && next.timeMs > line.timeMs
-              ? next.timeMs - line.timeMs
-              : 0);
+                ? next.timeMs - line.timeMs
+                : 0);
       result.add(
         SyncedLine(
           timeMs: line.timeMs,
